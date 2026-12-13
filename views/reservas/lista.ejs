@@ -1,0 +1,137 @@
+<section class="tarjeta">
+  <div class="cabecera-seccion">
+    <div>
+      <h2><%= seccion %></h2>
+      <p class="subtitulo">Buscá por estudiante, filtrá por sala, ordená y navegá por páginas.</p>
+    </div>
+    <a href="/reservas/nueva" class="btn btn-primario">Nueva reserva</a>
+  </div>
+
+  <form action="/reservas" method="GET">
+    <div class="detalle-grid">
+      <div class="campo">
+        <label for="q">Estudiante (fragmento)</label>
+        <input
+            type="text"
+            id="q"
+            name="q"
+            maxlength="60"
+            placeholder="Ej: Ana o A+B"
+            value="<%= criterios?.q || '' %>"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="sala">Sala (exacta)</label>
+        <input
+          type="text"
+          id="sala"
+          name="sala"
+          maxlength="80"
+          list="salas-sugeridas"
+          placeholder="Todas las salas"
+          value="<%= criterios?.sala || '' %>"
+        />
+        <datalist id="salas-sugeridas">
+          <option value="Sala Norte"></option>
+          <option value="Sala Sur"></option>
+          <option value="Sala Multimedia"></option>
+        </datalist>
+      </div>
+
+      <div class="campo">
+        <label for="orden">Ordenar por</label>
+        <select id="orden" name="orden">
+          <option value="estudiante" <%= (criterios?.orden || 'estudiante') === 'estudiante' ? 'selected' : '' %>>
+            Estudiante (A-Z)
+          </option>
+          <option value="personas-asc" <%= criterios?.orden === 'personas-asc' ? 'selected' : '' %>>
+            Personas (menor a mayor)
+          </option>
+          <option value="personas-desc" <%= criterios?.orden === 'personas-desc' ? 'selected' : '' %>>
+            Personas (mayor a menor)
+          </option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="limite">Resultados por página</label>
+        <select id="limite" name="limite">
+          <option value="2" <%= (criterios?.limite || 2) === 2 ? 'selected' : '' %>>2 por página</option>
+          <option value="5" <%= criterios?.limite === 5 ? 'selected' : '' %>>5 por página</option>
+          <option value="10" <%= criterios?.limite === 10 ? 'selected' : '' %>>10 por página</option>
+          <option value="20" <%= criterios?.limite === 20 ? 'selected' : '' %>>20 por página</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="acciones">
+      <button type="submit" class="btn btn-primario">Buscar</button>
+      <a href="/reservas" class="btn btn-secundario">Limpiar</a>
+    </div>
+  </form>
+</section>
+
+<% if (paginacion.total === 0) { %>
+  <section class="tarjeta">
+    <p><strong>No hay coincidencias</strong> para los criterios ingresados.</p>
+    <a href="/reservas" class="btn btn-secundario">Limpiar búsqueda</a>
+  </section>
+<% } else if (reservas.length === 0) { %>
+  <section class="tarjeta">
+    <p>
+      <strong>Página fuera de resultados:</strong> se encontraron <%= paginacion.total %> reservas en total
+      (hasta la página <%= paginacion.paginas %>), pero la página <%= paginacion.pagina %> no contiene registros.
+    </p>
+    <a href="<%= paginacion.urlPrimeraPagina %>" class="btn btn-primario">
+      Ir a la primera página
+    </a>
+  </section>
+<% } else { %>
+  <section class="tarjeta">
+    <div class="cabecera-seccion" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+      <p class="subtitulo">
+        Mostrando <strong><%= reservas.length %></strong> de <strong><%= paginacion.total %></strong> reservas
+        — Página <strong><%= paginacion.pagina %></strong> de <strong><%= paginacion.paginas %></strong>
+      </p>
+
+      <div class="acciones" style="margin-top: 0;">
+        <% if (paginacion.tieneAnterior) { %>
+          <a href="<%= paginacion.urlAnterior %>" class="btn btn-secundario btn-sm">Anterior</a>
+        <% } %>
+        <% if (paginacion.tieneSiguiente) { %>
+          <a href="<%= paginacion.urlSiguiente %>" class="btn btn-secundario btn-sm">Siguiente</a>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <ul class="grilla-reservas">
+    <% reservas.forEach((reserva) => { %>
+      <li class="card-reserva">
+        <div>
+          <div class="card-reserva-top">
+            <h3><%= reserva.estudiante %></h3>
+            <span class="badge <%= reserva.estado === 'confirmada' ? 'badge-confirmada' : 'badge-pendiente' %>">
+              <%= reserva.estado %>
+            </span>
+          </div>
+
+          <ul class="card-datos">
+            <li><strong>Sala:</strong> <%= reserva.sala %></li>
+            <li><strong>Fecha:</strong> <%= reserva.fecha %></li>
+            <li><strong>Turno:</strong> <%= reserva.turno %></li>
+            <li><strong>Personas:</strong> <%= reserva.personas %></li>
+          </ul>
+        </div>
+
+        <div class="acciones">
+          <a href="/reservas/<%= reserva.id %>" class="btn btn-secundario btn-sm">Ver detalle</a>
+          <a href="/reservas/<%= reserva.id %>/editar" class="btn btn-secundario btn-sm">Editar</a>
+          <a href="/reservas/<%= reserva.id %>/estado" class="btn btn-secundario btn-sm">Estado</a>
+          <a href="/reservas/<%= reserva.id %>/eliminar" class="btn btn-peligro-suave btn-sm">Eliminar</a>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
