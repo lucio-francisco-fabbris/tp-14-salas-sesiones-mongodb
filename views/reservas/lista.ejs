@@ -4,7 +4,9 @@
       <h2><%= seccion %></h2>
       <p class="subtitulo">Buscá por estudiante, filtrá por sala, ordená y navegá por páginas.</p>
     </div>
-    <a href="/reservas/nueva" class="btn btn-primario">Nueva reserva</a>
+    <% if (usuario) { %>
+      <a href="/reservas/nueva" class="btn btn-primario">Nueva reserva</a>
+    <% } %>
   </div>
 
   <form action="/reservas" method="GET">
@@ -127,9 +129,11 @@
 
         <div class="acciones">
           <a href="/reservas/<%= reserva.id %>" class="btn btn-secundario btn-sm">Ver detalle</a>
-          <a href="/reservas/<%= reserva.id %>/editar" class="btn btn-secundario btn-sm">Editar</a>
-          <a href="/reservas/<%= reserva.id %>/estado" class="btn btn-secundario btn-sm">Estado</a>
-          <a href="/reservas/<%= reserva.id %>/eliminar" class="btn btn-peligro-suave btn-sm">Eliminar</a>
+          <% if (usuario) { %>
+            <a href="/reservas/<%= reserva.id %>/editar" class="btn btn-secundario btn-sm">Editar</a>
+            <a href="/reservas/<%= reserva.id %>/estado" class="btn btn-secundario btn-sm">Estado</a>
+            <a href="/reservas/<%= reserva.id %>/eliminar" class="btn btn-peligro-suave btn-sm">Eliminar</a>
+          <% } %>
         </div>
       </li>
     <% }) %>

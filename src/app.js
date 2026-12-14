@@ -55,6 +55,11 @@ function crearApp(
     }),
   );
 
+  app.use((req, res, next) => {
+    res.locals.usuario = req.session?.usuario || null;
+    next();
+  });
+
   if (identificarSolicitud) app.use(identificarSolicitud);
   if (medirDuracion) app.use(medirDuracion);
 

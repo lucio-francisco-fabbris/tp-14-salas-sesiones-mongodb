@@ -2,11 +2,11 @@ const configuracion = require("./config/entorno");
 const { conectarBaseDeDatos, cerrarConexion } = require("./config/base-datos");
 const crearServicioReservas = require("./servicios/reservas");
 const crearControladorReservas = require("./controladores/reservas");
-const validarReserva = require("./middleware/reservas");
+const validarReserva = require("./middlewares/reservas");
 const {
   identificarSolicitud,
   medirDuracion,
-} = require("./middleware/solicitudes");
+} = require("./middlewares/solicitudes");
 const crearRouterReservas = require("./rutas/reservas");
 const crearApp = require("./app");
 const Usuario = require("./modelos/usuario");

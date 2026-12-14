@@ -47,6 +47,8 @@ function validarClave(valor) {
     error.status = 400;
     throw error;
   }
+
+  return valor;
 }
 
 function crearServicioAuth(Usuario) {

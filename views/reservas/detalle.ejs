@@ -10,8 +10,10 @@
 <p><strong>Estado:</strong> <%= reserva.estado %></p>
 
 <p>
-    <a href="/reservas/<%= reserva.id %>/editar">Editar reserva</a>
-    <a href="/reservas/<%= reserva.id %>/estado">Cambiar estado</a>
-    <a href="/reservas/<%= reserva.id %>/eliminar">Eliminar reserva</a>
+    <% if (usuario) { %>
+        <a href="/reservas/<%= reserva.id %>/editar">Editar reserva</a>
+        <a href="/reservas/<%= reserva.id %>/estado">Cambiar estado</a>
+        <a href="/reservas/<%= reserva.id %>/eliminar">Eliminar reserva</a>
+    <% } %>
     <a href="/reservas">Volver al listado</a>
 </p>
