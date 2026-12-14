@@ -1,0 +1,57 @@
+<section class="tarjeta">
+    <div class="cabecera-seccion">
+        <div>
+            <h2>Registro de usuario</h2>
+            <p class="subtitulo">Creá una cuenta para administrar reservas de salas.</p>
+        </div>
+        <a href="/reservas" class="btn btn-secundario">Volver al listado</a>
+    </div>
+
+    <% if (registrado) { %>
+        <div class="alerta alerta-exito" style="margin-bottom: 1rem;">
+            <p>
+                <strong>Cuenta creada correctamente</strong> para <strong><%= registrado.email %></strong>.
+            </p>
+            <p class="subtitulo">El registro no inicia sesión automáticamente.</p>
+        </div>
+    <% } %>
+
+    <% if (error) { %>
+        <div class="alerta alerta-error" style="margin-bottom: 1rem;">
+            <p><strong>No se pudo completar el registro:</strong> <%= error %></p>
+        </div>
+    <% } %>
+
+    <form action="/auth/registro" method="POST">
+        <div class="detalle-grid">
+            <div class="campo">
+            <label for="email">Correo electrónico</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                maxlength="120"
+                required
+                placeholder="estudiante@example.com"
+                value="<%= emailIngresado %>"
+            />
+        </div>
+
+        <div class="campo">
+            <label for="clave">Contraseña (mínimo 12 caracteres)</label>
+            <input
+                type="password"
+                id="clave"
+                name="clave"
+                minlength="12"
+                required
+            />
+        </div>
+    </div>
+
+    <div class="acciones">
+        <button type="submit" class="btn btn-primario">Registrar cuenta</button>
+            <a href="/reservas" class="btn btn-secundario">Cancelar</a>
+    </div>
+    </form>
+</section>

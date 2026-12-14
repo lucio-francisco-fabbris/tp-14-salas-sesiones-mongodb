@@ -9,12 +9,15 @@ const {
 } = require("./middleware/solicitudes");
 const crearRouterReservas = require("./rutas/reservas");
 const crearApp = require("./app");
+const Usuario = require("./modelos/usuario");
 
 async function iniciarServidor() {
   try {
     console.log("Conectando a la base de datos MongoDB Atlas...");
     await conectarBaseDeDatos();
     console.log("¡Conexión establecida con éxito!");
+
+    await Usuario.init();
 
     const servicioReserva = crearServicioReservas();
     const controladorReserva = crearControladorReservas(servicioReserva);

@@ -2,6 +2,16 @@ const express = require("express");
 const path = require("node:path");
 const expressLayout = require("express-ejs-layouts");
 const morgan = require("morgan");
+const Usuario = require("./modelos/usuario");
+const { crearServicioAuth } = require("./servicios/auth");
+const crearControladorAuth = require("./controladores/auth");
+const crearControladorApiAuth = require("./controladores/api-auth");
+const crearRutasAuth = require("./rutas/auth");
+const crearRutasApiAuth = require("./rutas/api-auth");
+const mongoose = require("mongoose");
+const session = require("express-session");
+const MongoStore = require("connect-mongo");
+const configuracion = require("./config/entorno");
 
 const crearControladorApiReservas = require("./controladores/api-reservas");
 const crearRouterApiReservas = require("./rutas/api-reservas");
@@ -23,6 +33,27 @@ function crearApp(
   app.use(express.static(path.join(__dirname, "../public")));
   app.use(express.urlencoded({ extended: true }));
   app.use(express.json());
+
+  const esProduccion = configuracion.entorno === "production";
+
+  app.use(
+    session({
+      name: "reservas.sid",
+      secret: configuracion.obtenerSecretoSesion(),
+      resave: false,
+      saveUninitialized: false,
+      store: MongoStore.create({
+        client: mongoose.connection.getClient(),
+        collectionName: "sesiones",
+      }),
+      cookie: {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 60 * 60 * 1000,
+        secure: esProduccion,
+      },
+    }),
+  );
 
   if (identificarSolicitud) app.use(identificarSolicitud);
   if (medirDuracion) app.use(medirDuracion);
@@ -56,6 +87,13 @@ function crearApp(
   const controladorApi = crearControladorApiReservas(servicioReservas);
   const apiReservasRouter = crearRouterApiReservas(controladorApi);
   app.use("/api/reservas", apiReservasRouter);
+
+  const servicioAuth = crearServicioAuth(Usuario);
+  const controladorAuth = crearControladorAuth(servicioAuth);
+  const controladorApiAuth = crearControladorApiAuth(servicioAuth);
+
+  app.use("/auth", crearRutasAuth(controladorAuth));
+  app.use("/api/auth", crearRutasApiAuth(controladorApiAuth));
 
   app.use((req, res) => {
     if (req.originalUrl.startsWith("/api")) {
